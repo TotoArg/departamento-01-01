@@ -5802,8 +5802,11 @@
                 stoveGroup.add(knob);
             }
 
-            // Puerta del horno con visor de vidrio templado negro + manijón cromado + repasador gris oscuro colgado (Video 1:51)
-            const ovenGlass = new THREE.Mesh(createRoundedBoxGeo(0.018, 0.42, 0.42, 0.01, 2), new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.08, metalness: 0.85 }));
+            // Puerta del horno con visor de vidrio templado negro físico + manijón cromado + repasador gris oscuro colgado (Video 1:51)
+            const ovenGlass = new THREE.Mesh(
+                createRoundedBoxGeo(0.018, 0.42, 0.42, 0.01, 2),
+                new THREE.MeshPhysicalMaterial({ color: 0x090d16, roughness: 0.06, metalness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.05, reflectivity: 0.95 })
+            );
             ovenGlass.position.set(stX - stD / 2 - 0.004, 0.42, stZ);
             const ovenHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.40, 12), chromePolishMat);
             ovenHandle.rotation.x = Math.PI / 2;
@@ -5812,7 +5815,7 @@
             ovenTowel.position.set(stX - stD / 2 - 0.036, 0.47, stZ + 0.02);
             stoveGroup.add(ovenGlass, ovenHandle, ovenTowel);
 
-            // Campana extractora / purificador slim de acero inoxidable bajo la alacena (Y=1.48, Z=6.41)
+            // Campana extractora / purificador slim de acero inoxidable bajo la alacena (Y=1.48, Z=6.41) + botonera LED + tira cálida bajo alacena
             const hoodBody = new THREE.Mesh(createRoundedBoxGeo(0.48, 0.07, 0.50, 0.008, 2), inoxApplianceMat);
             hoodBody.position.set(stX + 0.03, 1.48, stZ);
             hoodBody.castShadow = true;
@@ -5826,6 +5829,71 @@
             hoodLight1.position.set(stX - 0.08, 1.442, stZ - 0.14);
             const hoodLight2 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.005, 12), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
             hoodLight2.position.set(stX - 0.08, 1.442, stZ + 0.14);
+            // Botonera LED frontal en la campana extractora
+            const hoodPanel = new THREE.Mesh(UNIT_BOX_GEO, castIronMat);
+            hoodPanel.scale.set(0.008, 0.022, 0.14);
+            hoodPanel.position.set(stX - 0.212, 1.48, stZ);
+            stoveGroup.add(hoodPanel);
+            for (let b = 0; b < 4; b++) {
+                const ledBtn = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.006, 0.009, 0.016),
+                    new THREE.MeshBasicMaterial({ color: b === 0 ? 0x38bdf8 : 0xfef3c7 })
+                );
+                ledBtn.position.set(stX - 0.216, 1.48, stZ - 0.045 + b * 0.030);
+                stoveGroup.add(ledBtn);
+            }
+            // Tira LED cálida indirecta bajo alacenas de cocina (Muro Este)
+            const underCabinetLed = new THREE.Mesh(
+                new THREE.BoxGeometry(0.016, 0.008, 1.18),
+                new THREE.MeshBasicMaterial({ color: 0xfff3d6 })
+            );
+            underCabinetLed.position.set(4.56, 1.455, 7.25);
+            stoveGroup.add(underCabinetLed);
+
+            // Barra magnética mural con set de 5 cuchillos de chef en acero forjado (Muro Este, sobre mesada)
+            const magBar = new THREE.Mesh(createRoundedBoxGeo(0.022, 0.042, 0.38, 0.004, 2), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.85 }));
+            magBar.position.set(4.78, 1.24, 6.92);
+            stoveGroup.add(magBar);
+            const knifeLengths = [0.20, 0.17, 0.15, 0.12, 0.095];
+            const knifeWidths = [0.042, 0.036, 0.028, 0.024, 0.018];
+            const knifeHandleMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45, metalness: 0.15 });
+            const forgedSteelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.94 });
+            knifeLengths.forEach((kLen, idx) => {
+                const kz = 6.78 + idx * 0.068;
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.003, kLen, knifeWidths[idx]), forgedSteelMat);
+                blade.position.set(4.765, 1.24 + kLen * 0.28, kz);
+                const handle = new THREE.Mesh(createRoundedBoxGeo(0.016, 0.095, 0.020, 0.005, 2), knifeHandleMat);
+                handle.position.set(4.762, 1.24 - kLen * 0.22 - 0.048, kz);
+                stoveGroup.add(blade, handle);
+            });
+
+            // Estante especiero mural con frascos herméticos de vidrio borosilicato y tapas de bambú
+            const spiceShelf = new THREE.Mesh(createRoundedBoxGeo(0.11, 0.018, 0.42, 0.004, 2), kitchenWoodCabinetMat);
+            spiceShelf.position.set(4.73, 1.18, 7.42);
+            spiceShelf.castShadow = true;
+            stoveGroup.add(spiceShelf);
+            const jarGlassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xf8fafc,
+                roughness: 0.06,
+                metalness: 0.0,
+                transmission: 0.88,
+                transparent: true,
+                opacity: 0.92,
+                ior: 1.48
+            });
+            const bambooLidMat = new THREE.MeshStandardMaterial({ color: 0xc29561, roughness: 0.55, metalness: 0.04 });
+            const spiceColors = [0x991b1b, 0xca8a04, 0x166534, 0x78350f, 0xd97706];
+            spiceColors.forEach((spCol, idx) => {
+                const jz = 7.26 + idx * 0.078;
+                const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.088, 16), jarGlassMat);
+                jar.position.set(4.73, 1.189 + 0.044, jz);
+                const content = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.056, 12), new THREE.MeshStandardMaterial({ color: spCol, roughness: 0.88 }));
+                content.position.set(4.73, 1.189 + 0.032, jz);
+                const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.014, 16), bambooLidMat);
+                lid.position.set(4.73, 1.189 + 0.092, jz);
+                stoveGroup.add(jar, content, lid);
+            });
+
             stoveGroup.add(hoodBody, filter1, filter2, hoodLight1, hoodLight2);
 
             (currentAssemblyGroup || decorVideoGroup).add(stoveGroup);
@@ -6144,6 +6212,33 @@
             soapDishWest.position.set(0.08, 0.88, 3.89);
             bathGroup.add(soapDishWest);
 
+            // Estante esquinero cromado en ducha con botellas translúcidas de shampoo/acondicionador/jabón (PBR físico)
+            const showerCaddy = new THREE.Mesh(createRoundedBoxGeo(0.18, 0.012, 0.18, 0.004, 2), chromePolishMat);
+            showerCaddy.position.set(0.16, 1.18, 3.44);
+            bathGroup.add(showerCaddy);
+            const bottleSpecs = [
+                { x: 0.12, z: 3.40, h: 0.17, r: 0.024, col: 0x0ea5e9 },
+                { x: 0.18, z: 3.41, h: 0.15, r: 0.022, col: 0x10b981 },
+                { x: 0.13, z: 3.48, h: 0.12, r: 0.025, col: 0xf59e0b }
+            ];
+            bottleSpecs.forEach(b => {
+                const bMat = new THREE.MeshPhysicalMaterial({
+                    color: b.col,
+                    roughness: 0.14,
+                    metalness: 0.0,
+                    transmission: 0.65,
+                    transparent: true,
+                    opacity: 0.88,
+                    ior: 1.49,
+                    clearcoat: 0.85
+                });
+                const bMesh = new THREE.Mesh(new THREE.CylinderGeometry(b.r, b.r * 1.05, b.h, 16), bMat);
+                bMesh.position.set(b.x, 1.186 + b.h / 2, b.z);
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(b.r * 0.45, b.r * 0.55, 0.022, 12), porcelainMat);
+                cap.position.set(b.x, 1.186 + b.h + 0.011, b.z);
+                bathGroup.add(bMesh, cap);
+            });
+
             // Perchero de pared blanco en columna Sur junto a la bañera (sec_086)
             const robeHook = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.014, 0.05, 10), porcelainMat);
             robeHook.rotation.x = Math.PI / 2;
@@ -6225,8 +6320,11 @@
             knobR.position.set(0.065, 0.865, -0.09);
             vanGroup.add(faucetBase, faucetSpout, knobL, knobR);
 
-            // Dispensador de jabón líquido verde oscuro a la izquierda (Video 2:57)
-            const soapDispenser = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.030, 0.11, 14), new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.22 }));
+            // Dispensador de jabón líquido verde oscuro translúcido a la izquierda (Video 2:57)
+            const soapDispenser = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.028, 0.030, 0.11, 16),
+                new THREE.MeshPhysicalMaterial({ color: 0x14532d, roughness: 0.12, metalness: 0.0, transmission: 0.55, transparent: true, opacity: 0.90, ior: 1.49, clearcoat: 0.90 })
+            );
             soapDispenser.position.set(-0.15, 0.895, -0.06);
             const dispenserPump = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.030, 10), chromePolishMat);
             dispenserPump.position.set(-0.15, 0.965, -0.06);
@@ -6240,11 +6338,14 @@
             toothRing.position.set(0.15, 0.995, -0.06);
             vanGroup.add(soapDispenser, dispenserPump, toothCharger, toothBrush, toothRing);
 
-            // Toallero con toallón blanco con rayas negras a la izquierda del lavatorio (Video 3:17)
+            // Toallero con toallón blanco afelpado (bump textil) con rayas negras a la izquierda del lavatorio (Video 3:17)
             const towelRackL = new THREE.Mesh(UNIT_BOX_GEO, chromePolishMat);
             towelRackL.scale.set(0.26, 0.015, 0.04);
             towelRackL.position.set(-0.44, 1.18, -0.12);
-            const towelWhiteStripe = new THREE.Mesh(createRoundedBoxGeo(0.24, 0.56, 0.035, 0.01, 2), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 }));
+            const towelWhiteStripe = new THREE.Mesh(
+                createRoundedBoxGeo(0.24, 0.56, 0.035, 0.01, 2),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, bumpMap: proceduralFabricBumpTex, bumpScale: 0.0018, roughness: 0.94 })
+            );
             towelWhiteStripe.position.set(-0.44, 0.90, -0.11);
             const stripeBlack = new THREE.Mesh(UNIT_BOX_GEO, new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 }));
             stripeBlack.scale.set(0.242, 0.035, 0.038);
@@ -9772,16 +9873,27 @@
                 topVent.position.set(-0.08 * sideSign, 0.27, -facingDirZ * 0.005);
                 hg.add(topVent);
 
-                // 2. Frente de vidrio templado negro espejo (esquinas redondeadas y 4 fijaciones cromadas)
-                const glassMat = new THREE.MeshStandardMaterial({
+                // 2. Frente de vidrio templado negro espejo (esquinas redondeadas, clearcoat físico y visor llama piloto azul)
+                const glassMat = new THREE.MeshPhysicalMaterial({
                     color: 0x05070b,
-                    roughness: 0.08,
-                    metalness: 0.88
+                    roughness: 0.05,
+                    metalness: 0.25,
+                    clearcoat: 1.0,
+                    clearcoatRoughness: 0.04,
+                    reflectivity: 0.96
                 });
                 const glassFront = new THREE.Mesh(createRoundedBoxGeo(0.50, 0.52, 0.022, 0.025, 2), glassMat);
                 glassFront.position.set(0, 0, facingDirZ * 0.025);
                 glassFront.castShadow = true;
                 hg.add(glassFront);
+
+                // Visor de llama piloto azul sutil en el centro inferior del calefactor
+                const pilotWindow = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.055, 0.014, 0.004),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                pilotWindow.position.set(0, -0.15, facingDirZ * 0.037);
+                hg.add(pilotWindow);
 
                 // 4 embellecedores circulares cromados en las 4 esquinas del vidrio
                 const studGeo = new THREE.CylinderGeometry(0.010, 0.010, 0.006, 14);
@@ -10068,6 +10180,13 @@
                 mainTop.scale.set(0.60, 0.035, 2.13);
                 mainTop.position.set(2.65, 0.745, 1.065);
                 mainTop.castShadow = true; mainTop.receiveShadow = true;
+                // Tira LED ambiental trasera en el borde del escritorio (sincronizada con modo WiZ del Estudio)
+                const deskLedMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.35, roughness: 0.2 });
+                const deskLedStrip = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.012, 2.04), deskLedMat);
+                deskLedStrip.position.set(2.948, 0.742, 1.065);
+                deskLedStrip.userData.wizRoomKey = 'study';
+                (currentAssemblyGroup || decorVideoGroup).add(deskLedStrip);
+                wizFixturesList.push({ g: deskLedStrip, lensMat: deskLedMat, isWarm: false, roomKey: 'study', defaultEmissiveHex: 0x0ea5e9 });
                 const mainLeg = new THREE.Mesh(UNIT_BOX_GEO, legWoodMat);
                 mainLeg.scale.set(0.58, 0.72, 0.035);
                 mainLeg.position.set(2.65, 0.36, 2.11);
